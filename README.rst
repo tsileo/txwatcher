@@ -39,7 +39,7 @@ QuickStart
 	w.subscribe_to_addresses() # Receive transactions for specific btc addresses
 	w.subscribe_to_new_blocks() # Receive notifications when a new block is found
 
-	# To run subscription is separate thread...
+	# To run subscription in separate thread...
 	import thread
 	thread.start_new_thread(w.subscribe_to_addresses, ())
 	
