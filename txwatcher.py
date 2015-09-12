@@ -29,15 +29,15 @@ class TxWatcher(Events):
     def on_close(self, ws):
         log.critical('Closing WebSocket connection')
 
-    def add_addresses(self, *addresses, **kwargs):
-        for addr in addresses:
-            time.sleep(0.1)
-            log.debug('Sending: {"op": "addr_sub", "addr": "' + addr + '"}')
-            kwargs.get('ws', self.ws).send('{"op": "addr_sub", "addr": "' + addr + '"}')
+    def send(self, ws, msg):
+        log.debug('Sending: %s', msg)
+        ws.send(msg)
 
-    def on_open(self, ws):
-        def run(*args):
-            self.add_addresses(*self.addresses, ws=ws)
+    def on_open(self, ws, f, *args):
+        def run():
+            for a in args:
+                time.sleep(0.1)
+                self.send(ws, a)
             # Ping every 30 secs so we won't get disconnected
             while 1:
                 log.debug('Sending ping')
@@ -45,21 +45,21 @@ class TxWatcher(Events):
                 time.sleep(30)
         thread.start_new_thread(run, ())
 
-    def _run_forever(self):
+    def _run_forever(self, f):
         log.info('Starting Blockchain WebSocket server...')
         self.ws = websocket.WebSocketApp("wss://ws.blockchain.info/inv",
                                          on_message=self.on_message,
                                          on_error=self.on_error,
                                          on_close=self.on_close)
-        self.ws.on_open = self.on_open
+        self.ws.on_open = f
         self.ws.run_forever()
 
-    def run_forever(self):
+    def run_forever(self, on_open_callback):
         delay = 1
         while 1:
             # Trying to run_forever using an exponential backoff
             try:
-                self._run_forever()
+                self._run_forever(on_open_callback)
             except websocket.WebSocketException, exc:
                 log.exception(exc)
                 log.warning('Trying to restart connection in {0} seconds...'.format(delay))
@@ -68,6 +68,14 @@ class TxWatcher(Events):
             except Exception, exc:
                 raise exc
 
+    def _subscribe_to_addresses(self, ws):
+        op_list = ['{"op": "addr_sub", "addr": "%s"}' % (addr, ) for addr in self.addresses]
+        self.on_open(ws, ws.send, *op_list)
+
+    def subscribe_to_addresses(self, addresses):
+        self.addresses = self.addresses.union(addresses)
+        self.run_forever(self._subscribe_to_addresses)
+
 if __name__ == '__main__':
     w = TxWatcher()
-    w.run_forever()
+    w.subscribe_to_addresses(['18eGUUxUsSetQYxJcQXEQTjSCUETEFeA4E'])
