@@ -35,8 +35,11 @@ QuickStart
 	# You can add as many callbacks as you want
 	w.on_tx += tx_printer
 
-	w.subscribe_to_addresses()
-	# or
+	w.subscribe_to_unconfirmed_tx() # Subscribe to notifications for all new btc transactions
+	w.subscribe_to_addresses() # Receive transactions for specific btc addresses
+	w.subscribe_to_new_blocks() # Receive notifications when a new block is found
+
+	# To run subscription is separate thread...
 	import thread
 	thread.start_new_thread(w.subscribe_to_addresses, ())
 	
