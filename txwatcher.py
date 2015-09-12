@@ -33,7 +33,7 @@ class TxWatcher(Events):
         log.debug('Sending: %s', msg)
         ws.send(msg)
 
-    def on_open(self, ws, f, *args):
+    def on_open(self, ws, *args):
         def run():
             for a in args:
                 time.sleep(0.1)
@@ -70,12 +70,19 @@ class TxWatcher(Events):
 
     def _subscribe_to_addresses(self, ws):
         op_list = ['{"op": "addr_sub", "addr": "%s"}' % (addr, ) for addr in self.addresses]
-        self.on_open(ws, ws.send, *op_list)
+        self.on_open(ws, *op_list)
 
     def subscribe_to_addresses(self, addresses):
         self.addresses = self.addresses.union(addresses)
         self.run_forever(self._subscribe_to_addresses)
 
+    def _subscribe_to_unconfirmed_tx(self, ws):
+        self.on_open(ws, '{"op": "unconfirmed_sub"}')
+
+    def subscribe_to_unconfirmed_tx(self):
+        self.run_forever(self._subscribe_to_unconfirmed_tx)
+
 if __name__ == '__main__':
     w = TxWatcher()
-    w.subscribe_to_addresses(['18eGUUxUsSetQYxJcQXEQTjSCUETEFeA4E'])
+    # w.subscribe_to_addresses(['18eGUUxUsSetQYxJcQXEQTjSCUETEFeA4E'])
+    w.subscribe_to_unconfirmed_tx()
