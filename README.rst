@@ -2,7 +2,7 @@
  TxWatcher
 ===========
 
-A little Python utility that lets you monitor Bitcoin addresses through `Blockchain Websocket API <http://blockchain.info/api/api_websocket>`_ and perform custom callbacks.
+A little Python utility that lets you monitor Bitcoin addresses, unconfirmed transactions, and new blocks through `Blockchain Websocket API <http://blockchain.info/api/api_websocket>`_. It provides the option to add custom callbacks.
 
 
 .. image:: https://pypip.in/v/txwatcher/badge.png
