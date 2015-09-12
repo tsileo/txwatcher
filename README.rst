@@ -35,15 +35,11 @@ QuickStart
 	# You can add as many callbacks as you want
 	w.on_tx += tx_printer
 
-	w.run_forever()
+	w.subscribe_to_addresses()
 	# or
 	import thread
-	thread.start_new_thread(w.run_forever, ())
+	thread.start_new_thread(w.subscribe_to_addresses, ())
 	
-	# Do some work
-
-	w.add_addresses(*['16xg9kBKUR2S6bmyccCyPichCpMNMPATAH'])
-
 
 Transactions format
 -------------------
@@ -104,7 +100,7 @@ You can start TxWatcher in a separate thread and have it running within your Fla
 	    tw = TxWatcher([a['address'] for a in col_urls.find()])
 	    tw.on_tx += new_tx
 
-	    thread.start_new_thread(tw.run_forever, ())
+	    thread.start_new_thread(tw.subscribe_to_addresses, ())
 
 	    # Then, start the Flask app
 	    app.run()
