@@ -72,8 +72,9 @@ class TxWatcher(Events):
         op_list = ['{"op": "addr_sub", "addr": "%s"}' % (addr, ) for addr in self.addresses]
         self.on_open(ws, *op_list)
 
-    def subscribe_to_addresses(self, addresses):
-        self.addresses = self.addresses.union(addresses)
+    def subscribe_to_addresses(self, addresses=None):
+        if addresses:
+            self.addresses = self.addresses.union(addresses)
         self.run_forever(self._subscribe_to_addresses)
 
     def _subscribe_to_new_blocks(self, ws):
@@ -89,7 +90,7 @@ class TxWatcher(Events):
         self.run_forever(self._subscribe_to_unconfirmed_tx)
 
 if __name__ == '__main__':
-    w = TxWatcher()
-    # w.subscribe_to_addresses(['18eGUUxUsSetQYxJcQXEQTjSCUETEFeA4E'])
-    # w.subscribe_to_unconfirmed_tx()
-    w.subscribe_to_new_blocks()
+    w = TxWatcher(['18eGUUxUsSetQYxJcQXEQTjSCUETEFeA4E'])
+    # w.subscribe_to_addresses()
+    w.subscribe_to_unconfirmed_tx()
+    # w.subscribe_to_new_blocks()
