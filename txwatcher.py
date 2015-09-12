@@ -76,6 +76,12 @@ class TxWatcher(Events):
         self.addresses = self.addresses.union(addresses)
         self.run_forever(self._subscribe_to_addresses)
 
+    def _subscribe_to_new_blocks(self, ws):
+        self.on_open(ws, '{"op": "blocks_sub"}')
+
+    def subscribe_to_new_blocks(self):
+        self.run_forever(self._subscribe_to_new_blocks)
+
     def _subscribe_to_unconfirmed_tx(self, ws):
         self.on_open(ws, '{"op": "unconfirmed_sub"}')
 
@@ -85,4 +91,5 @@ class TxWatcher(Events):
 if __name__ == '__main__':
     w = TxWatcher()
     # w.subscribe_to_addresses(['18eGUUxUsSetQYxJcQXEQTjSCUETEFeA4E'])
-    w.subscribe_to_unconfirmed_tx()
+    # w.subscribe_to_unconfirmed_tx()
+    w.subscribe_to_new_blocks()
