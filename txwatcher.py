@@ -67,3 +67,7 @@ class TxWatcher(Events):
                 delay *= 2
             except Exception, exc:
                 raise exc
+
+if __name__ == '__main__':
+    w = TxWatcher()
+    w.run_forever()
