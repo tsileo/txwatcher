@@ -8,3 +8,4 @@ dist/
 *.zip
 .pypirc
 docs/_build
+.idea
