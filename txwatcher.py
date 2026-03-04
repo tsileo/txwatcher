@@ -1,4 +1,7 @@
-import thread
+try:
+    import thread
+except ImportError:
+    import _thread as thread
 import time
 import json
 import logging
@@ -60,10 +63,10 @@ class TxWatcher(Events):
             # Trying to run_forever using an exponential backoff
             try:
                 self._run_forever()
-            except websocket.WebSocketException, exc:
+            except websocket.WebSocketException as exc:
                 log.exception(exc)
                 log.warning('Trying to restart connection in {0} seconds...'.format(delay))
                 time.sleep(delay)
                 delay *= 2
-            except Exception, exc:
+            except Exception as exc:
                 raise exc
