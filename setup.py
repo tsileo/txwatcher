@@ -16,7 +16,7 @@ setup(
     url="https://github.com/tsileo/txwatcher",
     py_modules=['txwatcher'],
     long_description=read('README.rst'),
-    install_requires=['events', 'websocket-client'],
+    install_requires=['events==0.2.0', 'websocket-client>=1.8.0,<2'],
     classifiers=[
         'Development Status :: 4 - Beta',
         'Intended Audience :: Developers',
